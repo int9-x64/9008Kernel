@@ -1,0 +1,53 @@
+
+; IDT (Interrupt Descriptor Table) Init
+; I will make minimal handlers (syscall, default ISR), other handlers later
+
+[BITS 64]
+
+default rel
+
+global init_idt
+extern isr_default
+extern syscall_hand
+
+
+section .text
+
+init_idt:
+; Default isr handler
+    mov rax,isr_default
+    mov dword [idt + 0], 0
+    mov dword [idt + 4], eax
+    shr rax, 32
+    mov word [idt + 8], ax
+    mov byte [idt + 9], 0b10001110
+    mov byte [idt + 10], 0x08
+    shr rax, 16
+    mov word [idt + 11], ax
+
+; Syscalls Handler (int 0x80)
+    mov rax,syscall_hand
+    mov dword [idt + 0x80*16 + 0], 0
+    mov dword [idt + 0x80*16 + 4], eax
+    shr rax, 32       
+    mov word [idt + 0x80*16 + 8], ax
+    mov byte [idt + 0x80*16 + 9], 0b10001110
+    mov byte [idt + 0x80*16 + 10], 0x08
+    shr rax, 16      
+    mov word [idt + 0x80*16 + 11], ax
+
+    lidt [idt_pointer] 
+    ret
+
+; It's need for address
+
+section .data
+
+idt:
+    times 1024 dq 0
+
+idt_end:
+; Pointer for IDT (Interrupt Descriptor Table)
+idt_pointer:
+    dw idt_end - idt - 1     
+    dq idt

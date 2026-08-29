@@ -1,6 +1,6 @@
 ; In this file code fot isr_default and syscall 
 
-[BITS 32]
+[BITS 64]
     global isr_default
     global syscall_hand
     extern syscall_halt
@@ -13,31 +13,31 @@ isr_default:
 
 ; Int 0x80 syscall
 syscall_hand:
-    push eax
-    push edx
-    push ecx
-    push ebx
+    push rax
+    push rdx
+    push rcx
+    push rbx
 
     cmp eax,SYSCALL_COUNT
     jae .unknown
-    call [syscall_table + eax*4]
+    call [syscall_table + rax*4]
 
-    pop ebx
-    pop ecx 
-    pop edx
-    pop eax
+    pop rbx
+    pop rcx 
+    pop rdx
+    pop rax
 
     iret
 
 .unknown:
-    mov eax,-1 
+    mov rax,-1 
     iret 
 
 section .data
 
 align 1
 syscall_table:
-    dd syscall_halt ; 1
+    dq syscall_halt ; 1
 syscall_end:
 SYSCALL_COUNT equ (syscall_end - syscall_table) / 4
 

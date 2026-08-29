@@ -1,6 +1,6 @@
 ; This file consist syscalls, their functions
 
-[BITS 32]
+[BITS 64]
 
 section .text
 

@@ -1,6 +1,6 @@
 ; Main File of the kernel
 
-[BITS 32]
+[BITS 64]
 
 extern clearscreen
 extern printchar
@@ -10,47 +10,25 @@ extern init_idt
 extern print_string
 extern wait_read_key
 extern wait_ascii_key
+extern init_entropy
+extern init_tss
 
 global kernel_main
 
 section .text
 
 kernel_main:
-    call init_idt
-    call clearscreen
-    mov edx,0x07 
-    mov esi,23
-    mov eax,main1_string
-    call print_string
-    mov eax, '\n' 
-    call printchar
-    mov eax,'|'
-    call printchar
-    mov eax,start_msg
-    mov edx,0x0f
-    mov esi,10
-    call print_string
-    mov edx,0x0e
-    mov esi,11
-    mov eax,kernel_name
-    call print_string
-    mov edx,0x07 
-    mov eax,'|'
-    call printchar
-    mov eax,'\n'
-    call printchar
-    mov esi,23
-    mov eax,main1_string
-    call print_string
-    mov eax,'\n'
-    call printchar
-.loop:
-    call wait_ascii_key
-    call printchar
-    jmp .loop
-    ret
 
+    call clearscreen
+    call init_idt
+    call init_entropy
+    call init_tss
+
+    mov rax,string
+    mov rdx,0x08
+    mov rsi,12
+    call print_string
+    ret
+    
 section .data
-    main1_string db "======================="
-    start_msg db " Starting "
-    kernel_name db "9008kernel "
+    string db "Hello World!"

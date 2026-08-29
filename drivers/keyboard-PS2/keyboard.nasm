@@ -1,7 +1,7 @@
 
 ; This is keyboard driver for PS/2
 
-[BITS 32]
+[BITS 64]
 
 global read_key
 global wait_read_key
@@ -23,8 +23,9 @@ wait_read_key:
 
 wait_ascii_key:
     call wait_read_key     ; Waiting Key
-;    test al,0x80           ; Check, >= 0x80 mean the key was released
-;    jne .unknown            
+
+    test al,0x80           ; Check, >= 0x80 mean the key was released
+    jne .unknown            
 
     cmp al, 58             ; 58 is Max scan code
     jae .unknown

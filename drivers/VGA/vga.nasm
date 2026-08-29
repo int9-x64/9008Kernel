@@ -1,6 +1,8 @@
 ; VGA Driver (0xB8000) 80x25
 
-[BITS 32]
+[BITS 64]
+
+default rel
 
 global cursor_x
 global cursor_y
@@ -14,111 +16,111 @@ section .text
 
 clearscreen:
 ; Function For clear screen
-    mov ecx, -1                          ; Loop for clear screen
+    mov rcx, -1                          ; Loop for clear screen
 .loop:
-    inc ecx
-    mov byte [0xB8000 + ecx], 0         ; NULL Byte
-    cmp ecx, (80*25) * 2
+    inc rcx
+    mov byte [0xB8000 + rcx], 0         ; NULL Byte
+    cmp rcx, (80*25) * 2
     jne .loop
     ret 
 
 printchar_xy:
 ; Function for print char on X and Y position
-; eax - symbol
-; ebx - x
-; ecx - y
-; edx - color
-    push ecx
+; rax - symbol
+; rbx - x
+; rcx - y
+; rdx - color
+    push rcx
 
-    imul ecx, ecx, 80                  ; Calculating position
-    add ecx, ebx
-    mov [0xB8000 + ecx*2], al          ; Symbol
-    mov [0xB8000 + ecx*2 + 1], dl      ; Attribute
+    imul rcx, rcx, 80                  ; Calculating position
+    add rcx, rbx
+    mov [0xB8000 + rcx*2], al          ; Symbol
+    mov [0xB8000 + rcx*2 + 1], dl      ; Attribute
 
-    pop ecx
+    pop rcx
 
     ret
 
 printchar:
 ; Function for print char on cursor_x and cursor_y
-; eax - symbol
-; edx - color
-    push ecx 
-    push ebx
+; rax - symbol
+; rdx - color
+    push rcx 
+    push rbx
 
-    movzx ecx, word [cursor_y]         ; Moving position to registers
-    movzx ebx, word [cursor_x]         
+    movzx rcx, word [cursor_y]         ; Moving position to registers
+    movzx rbx, word [cursor_x]         
 
-    imul ecx, ecx, 80                  ; Calculating Position
-    add ecx, ebx
+    imul rcx, rcx, 80                  ; Calculating Position
+    add rcx, rbx
 
     cmp al, '\n' 
     je .out
-    mov [0xB8000 + ecx*2], al          ; Symbol
-    mov [0xB8000 + ecx*2 + 1], dl      ; Attribute
+    mov [0xB8000 + rcx*2], al          ; Symbol
+    mov [0xB8000 + rcx*2 + 1], dl      ; Attribute
     inc word [cursor_x]                ; Incrimenting X
 
     cmp word [cursor_x], 80            ; If X > 80 incrimenting Y
     je .out
 
-    pop ebx
-    pop ecx
+    pop rbx
+    pop rcx
 
     ret
 .out:
     mov word [cursor_x], 0 
     inc word [cursor_y]
 
-    pop ebx 
-    pop ecx
+    pop rbx 
+    pop rcx
 
     ret
 
 print_string_xy:
 ; Function for printing string on X and Y
-; eax - pointer to string
-; edx - color
-; esi - count of bytes
-; ebx - x
-; ecx - y
-    mov edi,eax
-    xor ebp,ebp                                 ; Need for counter
+; rax - pointer to string
+; rdx - color
+; rsi - count of bytes
+; rbx - x
+; rcx - y
+    mov rdi,rax
+    xor rbp,rbp                                 ; Need for counter
 .loop:
 
-    cmp esi,ebp                                 ; Know, done or not done
+    cmp rsi,rbp                                 ; Know, done or not done
     je .done
 
-    movzx eax, byte [edi + ebp]                 ; Calculating address and printing char
+    movzx rax, byte [rdi + rbp]                 ; Calculating address and printing char
     call printchar_xy
 
-    inc ebx                                     ; Go to loop
-    inc ebp                                     ; Go to loop
+    inc rbx                                     ; Go to loop
+    inc rbp                                     ; Go to loop
     jmp .loop
 .done:
     ret
 
 print_string:
 ; Function for printing string on cursor_x and cursor_y
-; eax - pointer to string
-; edx - color
-; esi - count of bytes 
-    push edi                                    
-    push esi                
-    mov edi,eax                                 ; For Calculate address
-    xor ebp,ebp
+; rax - pointer to string
+; rdx - color
+; rsi - count of bytes 
+    push rdi                                    
+    push rsi                
+    mov rdi,rax                                 ; For Calculate address
+    xor rbp,rbp
 .loop:
-    cmp esi,ebp                                 ; Know, done or not
+    cmp rsi,rbp                                 ; Know, done or not
     je .done
 
-    movzx eax, byte [edi + ebp]                 ; Calculating address and printing ch
+    movzx rax, byte [rdi + rbp]                 ; Calculating address and printing ch
     call printchar
 
-    inc ebp                                     ; Go to loop
+    inc rbp                                     ; Go to loop
     jmp .loop
 
 .done:
-    pop esi
-    pop edi
+    pop rsi
+    pop rdi
     ret
 section .data
     cursor_x dw 0                       ; X position

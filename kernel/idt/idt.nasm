@@ -2,7 +2,9 @@
 ; IDT (Interrupt Descriptor Table) Init
 ; I will make minimal handlers (syscall, default ISR), other handlers later
 
-[BITS 32]
+[BITS 64]
+
+default rel
 
 global init_idt
 extern isr_default
@@ -13,22 +15,30 @@ section .text
 
 init_idt:
 ; Default isr handler
-    mov eax,isr_default
+    mov rax, isr_default
     mov word [idt + 0], ax
     mov word [idt + 2], 0x08
-    mov byte [idt + 4], 0
-    mov byte [idt + 5], 0b10001110
-    shr eax, 16
+    mov byte [idt + 4], 0b00000000
+    mov byte [idt + 5], 0b11110111
+    shr rax, 16
     mov word [idt + 6], ax
+    shr rax, 16 
+    mov dword [idt + 8], eax
+    shr rax, 32
+    mov dword [idt + 12], eax
 
 ; Syscalls Handler (int 0x80)
-    mov eax,syscall_hand
-    mov word [idt + 0x80*8 + 0], ax
-    mov word [idt + 0x80*8 + 2], 0x08
-    mov byte [idt + 0x80*8 + 4], 0
-    mov byte [idt + 0x80*8 + 5], 0b11101110
-    shr eax, 16
-    mov word [idt + 0x80*8 + 6], ax
+    mov rax, syscall_hand
+    mov word [idt + 0x80*16 + 0], ax
+    mov word [idt + 0x80*16 + 2], 0x08
+    mov byte [idt + 0x80*16 + 4], 0b00000000
+    mov byte [idt + 0x80*16 + 5], 0b11110111
+    shr rax, 16
+    mov word [idt + 0x80*16 + 6], ax
+    shr rax, 16 
+    mov dword [idt + 0x80*16 + 8], eax
+    shr rax, 32
+    mov dword [idt + 0x80*16 + 12], eax
 
     lidt [idt_pointer] 
     ret
@@ -38,10 +48,10 @@ init_idt:
 section .data
 
 idt:
-    times 256 dq 0
+    times 1024 dq 0
 
 idt_end:
 ; Pointer for IDT (Interrupt Descriptor Table)
 idt_pointer:
     dw idt_end - idt - 1     
-    dd idt
+    dq idt

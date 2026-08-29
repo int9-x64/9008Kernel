@@ -1,33 +1,56 @@
 
-; 32-bit Kernel assembly
-; In this Code setuping GDT and calling kernel_main
+; 64-bit kernel assembly
+; in this code setuping gdt and calling kernel_main
 
-[BITS 32]
+[bits 32]
 
-; Multiboot Header
+; multiboot header
 section .text
 align 4
 
 dd 0x1badb002      ; magic
 dd 0x00000003      ; flags
-dd 0xe4524ffb      ; Checksum
+dd 0xe4524ffb      ; checksum
 
 global _start
 extern kernel_main
+extern Setup_long_mode
+extern gdt_pointer
+extern gdt_tss
+extern tss_pointer
 
 _start:
-    cli                                    ; Setuping Stack
+    cli                                    ; setuping stack
     mov esp, stack_top
-    lgdt [gdt_pointer]                     ; Loading GDT
-    jmp 0x08:reload_cs                     ; Reloading CS
+
+    call Setup_long_mode
+
+    mov ecx, 0xc0000080
+    rdmsr
+    or eax, (1 << 8)
+    wrmsr
+    mov eax,cr0
+    or eax, (1 << 31)
+    mov cr0,eax
+    lgdt [gdt_pointer]                     ; loading gdt
+    jmp 0x08:reload_cs                     ; reloading cs
 
 reload_cs:
-    mov ax, gdt_data_kernel - gdt_start    ; Setuping registers and call kernel_main
-    mov es, ax
-    mov ds, ax
-    mov fs, ax
-    mov gs, ax
-    mov ss, ax
+[bits 64]
+
+    mov rax, tss_pointer
+    mov word [gdt_tss + 0], 0x67
+    mov word [gdt_tss + 2], ax
+    shr rax, 16
+    mov byte [gdt_tss + 4], al
+    mov byte [gdt_tss + 5], 0b10001001
+    mov byte [gdt_tss + 6], 0b00000000
+    mov rax, tss_pointer
+    shr rax, 8
+    mov byte [gdt_tss + 7], al
+    shr rax,8
+    mov dword [gdt_tss + 8], eax
+    mov word [gdt_tss + 12], 0
 
     call kernel_main
 
@@ -36,53 +59,6 @@ reload_cs:
     jmp $
 
 section .data
-
-; GDT Table For Kernel
-gdt_start:
-    dq 0x0000000000000000      ; NULL Descriptor
-
-; Segment For Kernel (Ring0) Code
-gdt_code_kernel:
-    dw 0xffff                  ; Limit
-    dw 0                       ; Base            
-    db 0                       ; Base
-    db 0b10011010              ; Present 1, Ring 0, Task Segment, Executable, DC 0
-    db 0b11001111              ; Flags: 4kb block, Not Long mode, 0, limit
-    db 0                       ; Base 
-
-; Segment For Kernel (Ring0) Data
-gdt_data_kernel:
-    dw 0xffff                  ; Limit
-    dw 0                       ; Base            
-    db 0                       ; Base
-    db 0b10010010              ; Present 1, Ring 0, Task Segment, Not Executable, DC 0
-    db 0b11001111              ; Flags: 4kb block, Not Long mode, 0, limit
-    db 0                       ; Base 
-
-; Segment For User (Ring3) Code
-gdt_code_user:
-    dw 0xffff                  ; Limit                                                   
-    dw 0                       ; Base            
-    db 0                       ; Base
-    db 0b11111010              ; Present 1, Ring 3, Task Segment, Executable, DC 1
-    db 0b11001111              ; Flags: 4kb block, Not Long mode, 0, limit
-    db 0                       ; Base 
-
-; Segment For User (Ring3) Data
-gdt_data_user:
-    dw 0xffff                  ; Limit                                                                 
-    dw 0                       ; Base            
-    db 0                       ; Base
-    db 0b11110110              ; Present 1, Ring 3, Task Segment, Not Executable, DC 1
-    db 0b11001111              ; Flags: 4kb block, Not Long mode, 0, limit
-    db 0                       ; Base 
-
-gdt_end:
-
-; Pointer for GDT
-gdt_pointer:
-    dw gdt_end - gdt_start - 1 ; Calculating
-    dd gdt_start
     
 ; Setup Stack
 section .bss
