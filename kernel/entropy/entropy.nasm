@@ -6,6 +6,7 @@
 
 global init_entropy
 
+section .text
 init_entropy:
     call rdseed_ent
     jnc .rdrand

@@ -10,12 +10,19 @@ ASM_SRCS = \
 	kernel/gdt/gdt.nasm \
 	kernel/tss/tss.nasm \
 	kernel/idt/idt.nasm \
-	kernel/idt/isr.nasm \
-	kernel/idt/syscall.nasm \
+	kernel/timer/timer.nasm \
+	kernel/idt/isr/isr.nasm \
+	kernel/idt/isr/isr_handler.nasm \
+	kernel/idt/syscall/syscall.nasm \
+	kernel/idt/syscall/syscall_handler.nasm \
 	kernel/entropy/entropy.nasm \
+	kernel/kalloc/bitmap.nasm \
+	kernel/kalloc/kalloc.nasm \
 	drivers/VGA/vga.nasm \
 	drivers/keyboard-PS2/keyboard.nasm \
-	kernel/kernel_main.nasm 
+	drivers/serial/serial.nasm \
+	kernel/kernel_main.nasm \
+	kernel/functions/panic/panic.nasm 
 
 ASM_OBJS = $(ASM_SRCS:.nasm=.o)
 OBJS     = $(ASM_OBJS)
@@ -29,7 +36,7 @@ kernel.elf: $(OBJS)
 	$(LD) $(LDFLAGS) $^ -o $@
 
 run: kernel.elf
-	qemu-system-x86_64 -kernel $<
+	qemu-system-x86_64 -kernel $< -serial stdio
 
 clean:
 	rm -f $(OBJS) kernel.elf

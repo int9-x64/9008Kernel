@@ -11,6 +11,8 @@ global gdt_tss
 
 extern tss_pointer
 
+section .data
+
 gdt_start:
 align 8
     dq 0x0000000000000000      ; NULL Descriptor

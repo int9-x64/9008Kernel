@@ -54,7 +54,7 @@ printchar:
     imul rcx, rcx, 80                  ; Calculating Position
     add rcx, rbx
 
-    cmp al, '\n' 
+    cmp al, 10 
     je .out
     mov [0xB8000 + rcx*2], al          ; Symbol
     mov [0xB8000 + rcx*2 + 1], dl      ; Attribute

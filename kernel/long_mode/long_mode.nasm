@@ -38,12 +38,15 @@ LinkUpFirstEntries:
     PT_READABLE equ 2              ; marks the entry as r/w
     
     mov DWORD [edi], PDPT_ADDR & PT_ADDR_MASK | PT_PRESENT | PT_READABLE
+    mov DWORD [edi + 4], 0
 
     mov edi, PDPT_ADDR
     mov DWORD [edi], PDT_ADDR & PT_ADDR_MASK | PT_PRESENT | PT_READABLE
+    mov DWORD [edi + 4], 0
 
     mov edi, PDT_ADDR
     mov DWORD [edi], PT_ADDR & PT_ADDR_MASK | PT_PRESENT | PT_READABLE
+    mov DWORD [edi + 4], 0
     ret
 
 FillTable:
@@ -53,6 +56,7 @@ FillTable:
 
 .setentry:
     mov DWORD [edi], ebx
+    mov DWORD [edi + 4], 0
     add ebx, 0x1000
     add edi, 8
     loop .setentry

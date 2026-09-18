@@ -18,6 +18,7 @@ extern Setup_long_mode
 extern gdt_pointer
 extern gdt_tss
 extern tss_pointer
+extern kernel_panic
 
 _start:
     cli                                    ; setuping stack
@@ -54,10 +55,9 @@ reload_cs:
 
     call kernel_main
 
-    cli
-    hlt
-    jmp $
-
+    mov rax, exit_kernel_main_panic
+    mov rsi, 24
+    call kernel_panic
 section .data
     
 ; Setup Stack
@@ -66,3 +66,6 @@ align 16
 stack_bottom:
     resb 32768 
 stack_top:
+
+section .data
+    exit_kernel_main_panic db "Exited From kernel_main",10
