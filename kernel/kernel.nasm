@@ -1,5 +1,5 @@
 
-; 64-bit kernel assembly
+; 64-bit entry point of kernel
 ; in this code setuping gdt and calling kernel_main
 
 [bits 32]
@@ -22,7 +22,6 @@ extern kernel_panic
 
 _start:
     cli                                    ; setuping stack
-    mov esp, stack_top
 
     call Setup_long_mode
 
@@ -38,6 +37,7 @@ _start:
 
 reload_cs:
 [bits 64]
+    mov rsp, stack_top
 
     mov rax, tss_pointer
     mov word [gdt_tss + 0], 0x67

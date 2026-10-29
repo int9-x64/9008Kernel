@@ -39,17 +39,18 @@ kalloc:
     jmp .loop
 .error:
     mov rax, -1 
+    push rbx 
+    push rcx
     ret
 .done:
     mov rax, rbx
     shl rax, 12
-    add rax, [alloc_start]
     pop rcx
     pop rbx 
     ret
 
 kfree:
-; rcx - count of pages
+; rbx - count of pages
     push rdi
     push rdx 
     mov r9, 0
@@ -71,5 +72,4 @@ alloc_table:
     resq 1024
 
 section .data
-    alloc_start dq 0x200000
 

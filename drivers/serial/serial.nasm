@@ -7,12 +7,15 @@ global write_string_serial
 write_serial:
 ; rax - char
     push rax
+    push dx
 .wait:
     in al, 0x3fd
     test al, 0x20
     jz .wait
     pop rax
-    out 0x3F8, al
+    mov dx, 0x3F8
+    out dx, al
+    pop dx
     ret
 
 write_string_serial:

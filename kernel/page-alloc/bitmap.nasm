@@ -25,6 +25,10 @@ init_bitmap:
     loop .mark_use
      
     mov qword [next_free_page], 256
+
+    mov rax, pml4
+    mov cr3, rax
+
     ret
 
 set_bit:
@@ -34,11 +38,22 @@ set_bit:
     mov rax, rdi
     mov rbx, rax
     shr rax, 3
-    or byte [page_bitmap + rax], 0b11
+    or byte [page_bitmap + rax], 0b111
 
 .done:
     ret
 
+user_set_bit:
+    cmp rdi, [total_pages]
+    jae .done
+
+    mov rax, rdi
+    mov rbx, rax
+    shr rax, 3
+    or byte [page_bitmap + rax], 0b111
+
+.done:
+    ret
 clear_bit:
     cmp rdi, [total_pages]
     jae .done
@@ -108,3 +123,9 @@ total_pages:
     dq 65536
 next_free_page:
     dq 0
+
+pml4:
+    db 0b00000111 
+    db 0b11111111 
+    db 0b11111111
+    db 0b11111111 

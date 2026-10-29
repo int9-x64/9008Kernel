@@ -10,19 +10,21 @@ ASM_SRCS = \
 	kernel/gdt/gdt.nasm \
 	kernel/tss/tss.nasm \
 	kernel/idt/idt.nasm \
+	kernel/ring-3/ring-3.nasm \
 	kernel/timer/timer.nasm \
 	kernel/idt/isr/isr.nasm \
 	kernel/idt/isr/isr_handler.nasm \
 	kernel/idt/syscall/syscall.nasm \
 	kernel/idt/syscall/syscall_handler.nasm \
 	kernel/entropy/entropy.nasm \
-	kernel/kalloc/bitmap.nasm \
-	kernel/kalloc/kalloc.nasm \
+	kernel/page-alloc/bitmap.nasm \
+	kernel/page-alloc/page-alloc.nasm \
 	drivers/VGA/vga.nasm \
 	drivers/keyboard-PS2/keyboard.nasm \
 	drivers/serial/serial.nasm \
 	kernel/kernel_main.nasm \
-	kernel/functions/panic/panic.nasm 
+	kernel/functions/panic/panic.nasm \
+	user/stdio/stdio.nasm \
 
 ASM_OBJS = $(ASM_SRCS:.nasm=.o)
 OBJS     = $(ASM_OBJS)

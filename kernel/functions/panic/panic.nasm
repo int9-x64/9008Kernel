@@ -4,6 +4,8 @@
 [BITS 64]
 
 extern print_string
+extern write_string_serial
+extern write_serial
 
 global kernel_panic
 section .text

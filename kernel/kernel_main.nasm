@@ -7,7 +7,6 @@ extern init_idt
 extern init_entropy
 extern init_tss
 extern init_pit_1ms
-extern print_string
 extern kalloc
 extern kfree
 extern init_kalloc
@@ -15,10 +14,14 @@ extern printchar
 extern init_bitmap
 extern next_free_page
 extern clear_bit
+extern write_string_stdio
 extern write_string_serial
-extern write_serial
+extern print_string
+extern stdio_buffer
+extern Enter_ring_3
 
 global kernel_main
+global ring3_test
 
 section .text
 
@@ -31,21 +34,10 @@ kernel_main:
     call init_pit_1ms
     call init_bitmap
     
-    mov rdx, 5
+    mov rdx, 0x10000000
     call kalloc
-    mov rdi, [next_free_page]
-    mov rdx, 5
-    call kfree
-    mov rax, 'O' 
-    mov rdx, 0x0f
-    call printchar
-    mov rax,2
+    call Enter_ring_3
 
-    mov rax, hello
-    mov rsi, 6 
-    call write_string_serial
-    mov rax, 'X'
-    call write_serial
     ret
 .error:
     mov rax, error
@@ -54,6 +46,12 @@ kernel_main:
     call print_string
     ret
     
+ring3_test:
+     mov rax, 0 
+     mov rdi, 0 
+     div rdi 
+     ret
+     
 section .data
     error db "Error"
     hello db "Hello", 10

@@ -21,3 +21,5 @@ isr1:
 isr2:
     push qword 0 
     push qword 2
+    jmp isr_common
+
