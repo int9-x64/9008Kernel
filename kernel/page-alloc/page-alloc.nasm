@@ -1,75 +1,42 @@
-;
-; This File consists a Page allacator
-;
+; This File consists Allocator
 
 [BITS 64]
 
-extern set_bit
-extern clear_bit
-extern init_bitmap
-extern search_free
-extern check_bit
-extern next_free_page
-
-global kalloc
-global kfree
-global init_kalloc
+global setup_page
 
 section .text
-init_kalloc:
-    call init_bitmap
+
+setup_page:
+    mov rax, pdpt
+    or rax, 0b00000111
+    mov [pml4], rax
+
+    mov rax, pd
+    or rax, 0b00000111
+    mov [pdpt], rax
+
+    mov rax, 0x1000000000
+    or rax, 0b10000111
+    mov [pd], rax
+
+    mov rax, pml4
+    mov cr3, rax
+    
+    ret
+phys_to_virt:
+    add rax, 0xFFFF800000000000
     ret
 
-kalloc:
-; rdx - count of pages
-    push rbx 
-    push rcx
-    mov qword rbx, [next_free_page]
-    call search_free
-    cmp rax, 0 
-    jnz .error
-    mov rcx, 0
-.loop:
-    cmp rcx, rdx
-    jz .done
-    mov rdi, [next_free_page]
-    call set_bit
-    inc qword [next_free_page]
-    inc rcx
-    jmp .loop
-.error:
-    mov rax, -1 
-    push rbx 
-    push rcx
+virt_to_phys:
+    sub rax, 0xFFFF800000000000
     ret
-.done:
-    mov rax, rbx
-    shl rax, 12
-    pop rcx
-    pop rbx 
-    ret
-
-kfree:
-; rbx - count of pages
-    push rdi
-    push rdx 
-    mov r9, 0
-.loop:
-    cmp r9,rdx
-    jz .done
-    call clear_bit
-    inc rdi
-    inc r9
-    jmp .loop
-.done:
-    mov rax,0 
-    pop rcx
-    pop rdi
-    ret
-
 section .bss
-alloc_table:
-    resq 1024
+    bitmap:         resq 1 
+    mem_start:      resq 1
+    total_pages:    resq 1
 
 section .data
-
+align 4096
+    pml4:   times 512 dq 0
+    pdpt:   times 512 dq 0
+    pd:     times 512 dq 0
