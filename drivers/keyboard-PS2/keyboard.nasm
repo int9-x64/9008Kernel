@@ -7,18 +7,21 @@ global read_key
 global wait_read_key
 global wait_ascii_key
 
+%define PS2_PORT 0x60
+%define PS2_STATUS_PORT 0x64
+
 section .text
 
 read_key:
-    in al, 0x60            ; Read key from PS/2 Port (0x60)
+    in al, PS2_PORT            ; Read key from PS/2 Port (0x60)
     ret
 
 wait_read_key:
 .loop:
-    in al,0x64             ; Read Status from 0x64
+    in al,PS2_STATUS_PORT             ; Read Status from 0x64
     test al,1              ; If key presses read if not waiting
     jz .loop
-    in al,0x60             ; Read fkey from PS/2
+    in al,PS2_PORT             ; Read fkey from PS/2
     ret
 
 wait_ascii_key:

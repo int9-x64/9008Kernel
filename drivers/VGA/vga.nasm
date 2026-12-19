@@ -12,39 +12,47 @@ global printchar_xy
 global print_string_xy
 global print_string
 
+%define VGA_ADDR    0xB8000
+%define VGA_WEIGH   80
+%define VGA_HEIGH   25
+
 section .text
 
 clearscreen:
 ; Function For clear screen
-    mov rcx, -1                          ; Loop for clear screen
+    mov rcx, 0                          ; Loop for clear screen
 .loop:
     inc rcx
-    mov byte [0xB8000 + rcx], 0         ; NULL Byte
-    cmp rcx, (80*25) * 2
+    mov byte [VGA_ADDR + rcx], 0         ; NULL Byte
+    cmp rcx, (VGA_HEIGH * VGA_WEIGH) * 2
     jne .loop
+
+    mov word [cursor_x], 0
+    mov word [cursor_y], 0
+
     ret 
 
 printchar_xy:
 ; Function for print char on X and Y position
-; rax - symbol
+; rdi - symbol
+; rsi - color
 ; rbx - x
 ; rcx - y
-; rdx - color
-    push rcx
+    push rbx
 
-    imul rcx, rcx, 80                  ; Calculating position
-    add rcx, rbx
-    mov [0xB8000 + rcx*2], al          ; Symbol
-    mov [0xB8000 + rcx*2 + 1], dl      ; Attribute
+    imul rbx, rbx, 80                  ; Calculating position
+    add rbx, rcx
+    mov [VGA_ADDR + rbx*2], dil          ; Symbol
+    mov [VGA_ADDR + rbx*2 + 1], sil      ; Attribute
 
-    pop rcx
+    pop rbx
 
     ret
 
 printchar:
 ; Function for print char on cursor_x and cursor_y
-; rax - symbol
-; rdx - color
+; rdi - symbol
+; rsi - color
     push rcx 
     push rbx
 
@@ -54,10 +62,10 @@ printchar:
     imul rcx, rcx, 80                  ; Calculating Position
     add rcx, rbx
 
-    cmp al, 10 
+    cmp dil, 10 
     je .out
-    mov [0xB8000 + rcx*2], al          ; Symbol
-    mov [0xB8000 + rcx*2 + 1], dl      ; Attribute
+    mov [VGA_ADDR + rcx*2], dil          ; Symbol
+    mov [VGA_ADDR + rcx*2 + 1], sil      ; Attribute
     inc word [cursor_x]                ; Incrimenting X
 
     cmp word [cursor_x], 80            ; If X > 80 incrimenting Y
@@ -83,18 +91,19 @@ print_string_xy:
 ; rsi - count of bytes
 ; rbx - x
 ; rcx - y
-    mov rdi,rax
-    xor rbp,rbp                                 ; Need for counter
+    mov rax,rdi
+    mov r10,r9
+    xor r11,r11                                 ; Need for counter
 .loop:
 
-    cmp rsi,rbp                                 ; Know, done or not done
+    cmp r10,r11                                 ; Know, done or not done
     je .done
 
-    movzx rax, byte [rdi + rbp]                 ; Calculating address and printing char
+    movzx rdi, byte [rax + r11]                 ; Calculating address and printing char
     call printchar_xy
 
-    inc rbx                                     ; Go to loop
-    inc rbp                                     ; Go to loop
+    inc rdx                                     ; Go to loop
+    inc r11                                     ; Go to loop
     jmp .loop
 .done:
     ret
@@ -104,23 +113,20 @@ print_string:
 ; rax - pointer to string
 ; rdx - color
 ; rsi - count of bytes 
-    push rdi                                    
-    push rsi                
-    mov rdi,rax                                 ; For Calculate address
-    xor rbp,rbp
+
+    mov rax,rdi
+    xor r11,r11
 .loop:
-    cmp rsi,rbp                                 ; Know, done or not
+    cmp rbx,r11                                 ; Know, done or not
     je .done
 
-    movzx rax, byte [rdi + rbp]                 ; Calculating address and printing ch
+    movzx rdi, byte [rax + r11]                 ; Calculating address and printing ch
     call printchar
 
-    inc rbp                                     ; Go to loop
+    inc r11                                     ; Go to loop
     jmp .loop
 
 .done:
-    pop rsi
-    pop rdi
     ret
 section .data
     cursor_x dw 0                       ; X position

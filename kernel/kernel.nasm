@@ -2,8 +2,7 @@
 ; 64-bit entry point of kernel
 ; in this code setuping gdt and calling kernel_main
 
-[bits 32]
-
+[BITS 32]
 ; multiboot header
 section .text
 align 4
@@ -32,7 +31,7 @@ _start:
     mov eax,cr0
     or eax, (1 << 31)
     mov cr0,eax
-    lgdt [gdt_pointer]                     ; loading gdt
+    lgdt [gdt_pointer]
     jmp 0x08:reload_cs                     ; reloading cs
 
 reload_cs:
@@ -55,9 +54,10 @@ reload_cs:
 
     call kernel_main
 
-    mov rax, exit_kernel_main_panic
-    mov rsi, 24
-    call kernel_panic
+    mov rdi, exit_kernel_main_panic
+    mov rbx, 24
+    call kernel_panic 
+
 section .data
     
 ; Setup Stack
@@ -69,3 +69,4 @@ stack_top:
 
 section .data
     exit_kernel_main_panic db "Exited From kernel_main",10
+

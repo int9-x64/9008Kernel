@@ -19,6 +19,6 @@ syscall_halt:
 syscall_2:
     mov r15, 0
 .loop:
-    mov [0xb8000+r15], 0xff
+    mov byte [0xb8000+r15], 0xff
     inc r15 
     jmp .loop
